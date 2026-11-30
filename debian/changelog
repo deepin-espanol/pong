@@ -1,3 +1,11 @@
+pong (0.4.1-1) unstable; urgency=medium
+
+  * Corregido: al jugar contra la CPU el teclado dejaba de mover la pala
+    después de usar el menú de la barra de título.
+  * Abrir el menú pausa la partida y se reanuda sola al cerrarlo.
+
+ -- Alvaro Samudio <alvarosamudio@protonmail.com>  Mon, 30 Nov 2026 18:13:27 -0500
+
 pong (0.4-1) unstable; urgency=medium
 
   * El icono no se mostraba tras instalar el .deb: añadida la

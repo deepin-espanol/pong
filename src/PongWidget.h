@@ -24,6 +24,7 @@ protected:
     void keyPressEvent(QKeyEvent *event) override;
     void keyReleaseEvent(QKeyEvent *event) override;
     void focusOutEvent(QFocusEvent *event) override;
+    void focusInEvent(QFocusEvent *event) override;
 
 private:
     void gameLoop();
@@ -64,6 +65,7 @@ private:
     int m_score2;
     int m_winner;  // 0 = nadie, 1 o 2
     bool m_paused;
+    bool m_pausaInterna = false;  // pausada por abrir el menu: se reanuda sola
     bool m_vsCpu;
 
     // Timer

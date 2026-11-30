@@ -2,7 +2,10 @@
 #include "PongWidget.h"
 #include <DTitlebar>
 #include <QAction>
+#include <QApplication>
 #include <QFont>
+#include <QKeyEvent>
+#include <QTimer>
 #include <QLabel>
 #include <QMenu>
 #include <QSettings>
@@ -69,4 +72,44 @@ MainWindow::MainWindow(QWidget *parent)
     });
     connect(pauseAction, &QAction::triggered, m_pongWidget, &PongWidget::togglePause);
     connect(quitAction, &QAction::triggered, this, &QWidget::close);
+
+    // Al usar el menu de la barra de titulo (por ejemplo para activar el modo
+    // contra la CPU) el foco se quedaba en el boton del menu y el teclado
+    // dejaba de mover la pala. Al cerrarse el menu, el foco vuelve al campo.
+    // Los botones de la barra de titulo no necesitan el teclado: asi nunca
+    // le quitan el foco al campo (las flechas movian el foco entre botones).
+    QTimer::singleShot(0, this, [this]() {
+        for (QWidget *b : titlebar()->findChildren<QWidget *>())
+            b->setFocusPolicy(Qt::NoFocus);
+        m_pongWidget->setFocus(Qt::OtherFocusReason);
+    });
+    connect(menu, &QMenu::aboutToHide, this, [this]() {
+        QTimer::singleShot(0, m_pongWidget, [this]() { m_pongWidget->setFocus(Qt::OtherFocusReason); });
+    });
+}
+
+void MainWindow::keyPressEvent(QKeyEvent *event)
+{
+    if (QApplication::focusWidget() != m_pongWidget) {
+        m_pongWidget->setFocus(Qt::OtherFocusReason);
+        QApplication::sendEvent(m_pongWidget, event);
+        return;
+    }
+    DMainWindow::keyPressEvent(event);
+}
+
+void MainWindow::keyReleaseEvent(QKeyEvent *event)
+{
+    if (QApplication::focusWidget() != m_pongWidget) {
+        QApplication::sendEvent(m_pongWidget, event);
+        return;
+    }
+    DMainWindow::keyReleaseEvent(event);
+}
+
+void MainWindow::changeEvent(QEvent *event)
+{
+    if (event->type() == QEvent::ActivationChange && isActiveWindow())
+        m_pongWidget->setFocus(Qt::ActiveWindowFocusReason);
+    DMainWindow::changeEvent(event);
 }

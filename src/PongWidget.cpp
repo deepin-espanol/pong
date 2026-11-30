@@ -58,6 +58,7 @@ void PongWidget::resetGame()
     m_score2 = 0;
     m_winner = 0;
     m_paused = false;
+    m_pausaInterna = false;
     m_resetting = false;
     m_resetTimer->stop();
     updateLabel();
@@ -76,6 +77,7 @@ void PongWidget::togglePause()
 {
     if (m_winner) return;
     m_paused = !m_paused;
+    m_pausaInterna = false;
     update();
 }
 
@@ -314,7 +316,20 @@ void PongWidget::focusOutEvent(QFocusEvent *event)
     m_paddle2Dir = 0;
     if (!m_paused && !m_winner) {
         m_paused = true;
+        // Si el foco solo se va al menu (la ventana sigue activa), la partida
+        // se reanuda sola al volver; si se cambia de ventana, hay que pulsar P.
+        m_pausaInterna = event->reason() == Qt::PopupFocusReason || (window() && window()->isActiveWindow());
         update();
     }
     QWidget::focusOutEvent(event);
+}
+
+void PongWidget::focusInEvent(QFocusEvent *event)
+{
+    if (m_pausaInterna && m_paused && !m_winner) {
+        m_paused = false;
+        update();
+    }
+    m_pausaInterna = false;
+    QWidget::focusInEvent(event);
 }
